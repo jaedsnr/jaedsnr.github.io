@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digit Matches Analyzer</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: trading terminal, calm and exact; every number measured, none invented
+   IDEA: a signal desk - pick market, set ticks, press Analyze, copy the digit into the bot
+   PICTURE: the big Matches digit with its measured confidence meter
+   COLOUR and TYPE: charcoal, gold #d4af37, green/red results, Figtree
+   LAYOUT: controls, signal + bot card, analysis breakdown, market stats, live tracker */
+:root{color-scheme:dark;--bg:#0f1115;--card:#171a21;--line:#272c36;--ink:#eef0f4;--mute:#9aa1ad;--gold:#d4af37;--green:#1fbf75;--red:#ef4d4d}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f5f1;--card:#fff;--line:#e3e0d6;--ink:#16181d;--mute:#5e646f;--gold:#a8851f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:800}h1 span{color:var(--gold)}
+h2{font-size:20px;margin:0 0 12px;font-weight:800}
+p{margin:0 0 10px;max-width:72ch}.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.ctl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+select,input,button{font:inherit;font-size:16px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%}
+button{background:var(--gold);color:#111;border-color:var(--gold);font-weight:800;cursor:pointer;padding:0 24px}
+button:disabled{opacity:.55;cursor:wait}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:600;width:auto}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gold)}.dot.on{background:var(--green)}.dot.off{background:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.sig-top{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.digit{font-size:clamp(90px,13vw,140px);font-weight:800;line-height:.9;color:var(--gold)}
+.ctype{font-size:26px;font-weight:800}
+.meter{height:14px;border-radius:7px;background:var(--bg);border:1px solid var(--line);overflow:hidden;position:relative;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--gold)}
+.meter b{position:absolute;top:-3px;bottom:-3px;left:70%;width:2px;background:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+.kpi strong{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.note{margin-top:14px;padding:12px 14px;border-radius:10px;border-left:5px solid var(--gold);background:var(--bg);font-size:15px}
+.note.bad{border-color:var(--red)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font:15px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:0 0 10px}
+ol{margin:0;padding-left:20px;font-size:15px}li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+tr.best td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.scroll{overflow-x:auto}
+.bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;align-items:end;height:170px;margin-top:6px}
+.col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:12px;font-variant-numeric:tabular-nums}
+.col i{display:block;width:100%;background:var(--gold);border-radius:5px 5px 0 0;min-height:2px}
+.col i.lo{background:var(--mute)}.col b{font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.strip span{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;font-weight:600;font-size:14px;background:var(--bg);border:1px solid var(--line)}
+.strip span.w{background:var(--green);border-color:var(--green);color:#fff}
+.log{font-size:14px;color:var(--mute);min-height:22px;margin-top:10px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl .wide,.ctl button{grid-column:1/-1}.kpis{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:7px 4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Digit <span>Matches</span> Analyzer</h1><p class="mute" style="margin:4px 0 0">Live Deriv volatility data. Pick a market, set ticks, analyze, and copy the digit into your Deriv bot.</p></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="stat">Connecting to Deriv…</span></div>
+</header>
+
+<div class="card ctl">
+  <label class="wide">Volatility index<select id="sym"><option>Loading markets…</option></select></label>
+  <label>Ticks (duration)<input id="ticks" type="number" min="1" max="10" value="1" inputmode="numeric"></label>
+  <button id="go" type="button" disabled>Analyze market</button>
+</div>
+<div class="log" id="log"></div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Matches prediction</h2>
+    <div id="sig"><p class="mute">Press Analyze market. The analyzer loads the latest 5,000 ticks, combines four methods into one score per digit, tests that combined pick on ticks it never trained on, and reports the digit with its measured confidence.</p></div>
+  </div>
+  <div class="card">
+    <h2>Deriv Bot settings</h2>
+    <pre id="botcfg">Run an analysis first.</pre>
+    <button class="ghost" id="copy" type="button">Copy settings</button>
+    <ol class="mute" style="margin-top:12px">
+      <li>Set the bot's market to the same index you analyzed.</li>
+      <li>In <b>Trade options</b>, set Duration to the ticks shown and Prediction to the digit shown.</li>
+      <li>Keep Purchase on <b>DIGITMATCH</b>. Re-analyze before each run: the pick can change with every tick.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>How each digit scored</h2>
+  <p class="mute">Combined score = average of four methods: frequency over the last 1,000 ticks, frequency over the last 100, the pattern of what followed the current digit, and the gap since each digit last appeared. The top digit is the prediction.</p>
+  <div class="scroll"><table><thead><tr><th>Digit</th><th>Last 1,000</th><th>Last 100</th><th>Pattern</th><th>Gap (ticks)</th><th>Combined score</th></tr></thead><tbody id="cands"><tr><td colspan="6" class="mute">No analysis yet.</td></tr></tbody></table></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Market analysis</h2>
+    <div class="mute" style="font-size:13px">Last-digit spread, last 1,000 ticks (grey = below 10%)</div>
+    <div class="bars" id="bars"></div>
+    <div class="stats" id="stats"></div>
+    <div class="note" id="chi" style="display:none"></div>
+  </div>
+  <div class="card">
+    <h2>Live tracker</h2>
+    <p class="mute">After an analysis, each new tick is checked against the predicted digit, the same way the bot's trade would settle.</p>
+    <div class="kpis" id="livek"></div>
+    <div class="strip" id="strip"></div>
+    <div class="log" id="last"></div>
+  </div>
+</div>
+<p class="mute" style="margin-top:18px;font-size:14px">Educational analysis tool, not financial advice. Deriv's volatility indices come from a secure random number generator, so no analysis can make a digit certain. Only stake what you can afford to lose.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ENDPOINTS=['wss://api.derivws.com/trading/v1/options/ws/public','wss://ws.derivws.com/websockets/v3?app_id=1089'];
+const FALLBACK=[['R_10','Volatility 10 Index'],['R_25','Volatility 25 Index'],['R_50','Volatility 50 Index'],['R_75','Volatility 75 Index'],['R_100','Volatility 100 Index'],['1HZ10V','Volatility 10 (1s) Index'],['1HZ25V','Volatility 25 (1s) Index'],['1HZ50V','Volatility 50 (1s) Index'],['1HZ75V','Volatility 75 (1s) Index'],['1HZ100V','Volatility 100 (1s) Index']];
+let ws,ep=0,rid=1,waits={},tickSub=null,D=[],pip=2,signal=null,live={n:0,w:0,res:[]},queue=[];
+
+const status=(t,c)=>{$('stat').textContent=t;$('dot').className='dot '+(c||'');};
+const log=t=>{$('log').textContent=t;};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=x=>(x*100).toFixed(1)+'%';
+const dig=(q,p)=>+Number(q).toFixed(p).slice(-1);
+function send(o){return new Promise((res,rej)=>{if(!ws||ws.readyState!==1)return rej(new Error('not connected'));const id=rid++;waits[id]={res,rej};o.req_id=id;ws.send(JSON.stringify(o));setTimeout(()=>{if(waits[id]){delete waits[id];rej(new Error('Deriv did not reply in time'));}},20000);});}
+function wilson(h,n){if(!n)return[0,0];const z=1.96,p=h/n,den=1+z*z/n,c=p+z*z/(2*n),m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return[(c-m)/den,(c+m)/den];}
+
+function connect(){
+  status('Connecting to Deriv…');
+  let opened=false;
+  try{ws=new WebSocket(ENDPOINTS[ep]);}catch(e){return next();}
+  const t=setTimeout(()=>{if(!opened){try{ws.close();}catch(e){}}},8000);
+  ws.onopen=async()=>{
+    opened=true;clearTimeout(t);status('Connected to Deriv','on');
+    try{
+      const r=await send({active_symbols:'brief'});
+      const vol=(r.active_symbols||[]).map(s=>({v:s.underlying_symbol||s.symbol,n:s.underlying_symbol_name||s.display_name||'',sub:s.submarket,open:s.exchange_is_open}))
+        .filter(s=>s.v&&(s.sub==='random_index'||/^Volatility\b/i.test(s.n))&&s.open!==0)
+        .sort((a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true}));
+      fill(vol.length?vol.map(s=>[s.v,s.n]):FALLBACK);
+    }catch(e){fill(FALLBACK);}
+    $('go').disabled=false;
+  };
+  ws.onmessage=ev=>{
+    const m=JSON.parse(ev.data);
+    if(m.msg_type==='tick'&&m.tick&&!waits[m.req_id]){onTick(m.tick);return;}
+    const w=waits[m.req_id];if(!w)return;delete waits[m.req_id];
+    m.error?w.rej(new Error(m.error.message)):w.res(m);
+  };
+  ws.onclose=()=>{
+    clearTimeout(t);$('go').disabled=true;
+    Object.values(waits).forEach(w=>w.rej(new Error('connection closed')));waits={};
+    if(!opened)return next();
+    status('Disconnected, reconnecting…','off');setTimeout(connect,2500);
+  };
+}
+function next(){ep=(ep+1)%ENDPOINTS.length;status(ep?'Trying Deriv backup server…':'Retrying Deriv…','off');setTimeout(connect,1200);}
+function fill(list){
+  const cur=$('sym').value;
+  $('sym').innerHTML=list.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('');
+  if(list.some(([v])=>v===cur))$('sym').value=cur;else if(list.some(([v])=>v==='1HZ100V'))$('sym').value='1HZ100V';
+}
+
+/* score digits using only D[0..end-1], predicting the digit `k` ticks ahead */
+function score(end,k){
+  const f1k=new Array(10).fill(0),f100=new Array(10).fill(0),pat=new Array(10).fill(0),gap=new Array(10).fill(end);
+  for(let i=Math.max(0,end-1000);i<end;i++)f1k[D[i]]++;
+  for(let i=Math.max(0,end-100);i<end;i++)f100[D[i]]++;
+  const cur=D[end-1];
+  for(let i=Math.max(k,end-1000);i<end;i++)if(D[i-k]===cur)pat[D[i]]++;
+  for(let d=0;d<10;d++){for(let i=end-1;i>=0&&i>=end-200;i--)if(D[i]===d){gap[d]=end-1-i;break;}if(gap[d]===end)gap[d]=200;}
+  const norm=a=>{const s=a.reduce((x,y)=>x+y,0)+10;return a.map(x=>(x+1)/s);};
+  const n1=norm(f1k),n2=norm(f100),n3=norm(pat),gs=gap.reduce((a,b)=>a+b,0)||1,n4=gap.map(g=>g/gs);
+  const comb=n1.map((_,d)=>(n1[d]+n2[d]+n3[d]+n4[d])/4);
+  let best=0;for(let d=1;d<10;d++)if(comb[d]>comb[best])best=d;
+  return{best,comb,n1,n2,n3,gap};
+}
+
+async function analyze(){
+  const sym=$('sym').value,k=Math.min(10,Math.max(1,Math.round(+$('ticks').value||1)));
+  $('ticks').value=k;$('go').disabled=true;signal=null;live={n:0,w:0,res:[]};queue=[];renderLive();
+  try{
+    if(tickSub){send({forget:tickSub}).catch(()=>{});tickSub=null;}
+    log('Step 1 of 3 · Loading the latest 5,000 ticks from Deriv…');
+    const h=await send({ticks_history:sym,end:'latest',count:5000,style:'ticks'});
+    pip=h.pip_size??2;D=h.history.prices.map(p=>dig(p,pip));
+    log('Step 2 of 3 · Measuring spread, streaks and gaps…');stats();
+    log('Step 3 of 3 · Testing the combined method on ticks it never saw…');
+    await new Promise(r=>setTimeout(r,20));
+    const start=Math.floor(D.length*0.7);let hits=0,n=0;
+    for(let e=start;e+k-1<D.length;e++){if(score(e,k).best===D[e+k-1])hits++;n++;}
+    const [lo,hi]=wilson(hits,n),now=score(D.length,k),p=n?hits/n:0;
+    signal={sym,k,digit:now.best,p,lo,hi,n};
+    renderSig(now,k);renderTable(now);
+    log(`Analysis finished at ${new Date().toLocaleTimeString()} on ${D.length.toLocaleString()} ticks.`);
+    const s=await send({ticks:sym,subscribe:1});tickSub=s.subscription?.id||null;
+  }catch(e){log('Analysis failed: '+e.message+'. Wait for "Connected" and try again.');}
+  $('go').disabled=false;
+}
+
+function renderSig(now,k){
+  const s=signal,name=$('sym').selectedOptions[0].text,ok=s.p>=0.7;
+  $('sig').innerHTML=`
+    <div class="sig-top"><div class="digit">${s.digit}</div><div><div class="ctype">Matches ${s.digit}</div><div class="mute">${esc(name)} · ${k} tick${k>1?'s':''}</div></div></div>
+    <div style="margin-top:14px;display:flex;justify-content:space-between"><b>Confidence (measured hit rate)</b><b>${pct(s.p)}</b></div>
+    <div class="meter"><i style="width:${Math.min(100,s.p*100)}%"></i><b></b></div>
+    <div class="mute" style="font-size:13px">Tested on ${s.n.toLocaleString()} unseen ticks · 95% range ${pct(s.lo)} to ${pct(s.hi)} · line marks 70%</div>
+    <div class="kpis"><div class="kpi"><small>Pure guessing</small><strong>10.0%</strong></div><div class="kpi"><small>This method</small><strong>${pct(s.p)}</strong></div><div class="kpi"><small>Signal at 70%+</small><strong class="${ok?'pos':'neg'}">${ok?'Yes':'No'}</strong></div></div>
+    <div class="note ${ok?'':'bad'}">${ok?'Measured above 70%. This would be extraordinary on a random feed; watch the live tracker before trusting it.':`This is the best-scoring digit, but it did not reach 70%. Its measured hit rate is ${pct(s.p)}, close to the 10% of a pure guess, because each Matches trade is close to a 1-in-10 draw on Deriv's random feed. If you trade it anyway, expect to lose about 9 trades in 10.`}</div>`;
+  $('botcfg').textContent=`Market:      ${name} (${s.sym})\nPurchase:    DIGITMATCH (Matches)\nPrediction:  ${s.digit}\nDuration:    ${k} tick${k>1?'s':''}\nConfidence:  ${pct(s.p)}${ok?'':'  (below 70%: no signal)'}`;
+}
+function renderTable(now){
+  const rows=[...Array(10).keys()].sort((a,b)=>now.comb[b]-now.comb[a]);
+  $('cands').innerHTML=rows.map(d=>`<tr class="${d===now.best?'best':''}"><td><b>${d}</b></td><td>${pct(now.n1[d])}</td><td>${pct(now.n2[d])}</td><td>${pct(now.n3[d])}</td><td>${now.gap[d]>=200?'200+':now.gap[d]}</td><td><b>${pct(now.comb[d])}</b></td></tr>`).join('');
+}
+function stats(){
+  const w=D.slice(-1000),f=new Array(10).fill(0);w.forEach(d=>f[d]++);
+  const N=w.length,max=Math.max(...f);
+  $('bars').innerHTML=f.map((x,d)=>`<div class="col"><span>${pct(x/N)}</span><i class="${x/N<0.1?'lo':''}" style="height:${x/max*80}%"></i><b>${d}</b></div>`).join('');
+  let run=1,best=1;for(let i=1;i<D.length;i++){run=D[i]===D[i-1]?run+1:1;best=Math.max(best,run);}
+  const even=w.filter(d=>d%2===0).length/N,over=w.filter(d=>d>4).length/N;
+  const fa=new Array(10).fill(0);D.forEach(d=>fa[d]++);const e=D.length/10,chi=fa.reduce((a,x)=>a+(x-e)**2/e,0);
+  const ent=-fa.reduce((a,x)=>x?a+(x/D.length)*Math.log2(x/D.length):a,0);
+  $('stats').innerHTML=[['Even',pct(even)],['Over 4',pct(over)],['Longest repeat',best+' ticks'],['Ticks loaded',D.length.toLocaleString()]].map(([a,b])=>`<div class="kpi"><small>${a}</small><strong>${b}</strong></div>`).join('');
+  const c=$('chi');c.style.display='block';
+  c.innerHTML=`Randomness check: χ² = ${chi.toFixed(1)} (above 16.9 would hint at a bias, which also happens 1 time in 20 by chance) and entropy ${ent.toFixed(3)} of a possible 3.322 bits. ${chi<16.9?'<b>No usable bias found.</b>':'<b>Mild unevenness, very likely chance.</b> Re-analyze in a few minutes to see if it lasts.'}`;
+}
+function onTick(t){
+  pip=t.pip_size??pip;const d=dig(t.quote,pip);D.push(d);if(D.length>6000)D.shift();
+  $('last').textContent=`Last tick ${Number(t.quote).toFixed(pip)} · digit ${d}`;
+  if(!signal)return;
+  queue=queue.map(x=>x-1);
+  while(queue.length&&queue[0]<=0){queue.shift();const win=d===signal.digit;live.n++;if(win)live.w++;live.res.push([d,win]);if(live.res.length>40)live.res.shift();}
+  queue.push(signal.k);
+  renderLive();
+}
+function renderLive(){
+  $('livek').innerHTML=[['Trades checked',live.n],['Hits',live.w],['Hit rate',live.n?pct(live.w/live.n):'—']].map(([a,b])=>`<div class="kpi"><small>${a}</small><strong>${b}</strong></div>`).join('');
+  $('strip').innerHTML=live.res.map(([d,w])=>`<span class="${w?'w':''}">${d}</span>`).join('');
+}
+$('go').addEventListener('click',analyze);
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('botcfg').textContent);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy settings',1500);}catch(e){$('copy').textContent='Select the text to copy';}});
+renderLive();connect();
+}
+</script>
+</body>
+</html>
