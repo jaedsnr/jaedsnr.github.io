@@ -195,8 +195,16 @@ async function analyze(){
   try{
     if(tickSub){send({forget:tickSub}).catch(()=>{});tickSub=null;}
     log('Step 1 of 3 · Loading the latest 5,000 ticks from Deriv…');
-    const h=await send({ticks_history:sym,end:'latest',count:5000,style:'ticks'});
-    pip=h.pip_size??2;D=h.history.prices.map(p=>dig(p,pip));
+    let prices=[],end='latest';
+    while(prices.length<5000){
+      const h=await send({ticks_history:sym,end,count:2000,style:'ticks'});
+      pip=h.pip_size??pip;const p=h.history?.prices||[],t=h.history?.times||[];
+      if(!p.length)break;
+      prices=p.concat(prices);end=t[0]-1;
+      log(`Step 1 of 3 · Loaded ${prices.length.toLocaleString()} ticks from Deriv…`);
+      if(p.length<1000)break;
+    }
+    D=prices.slice(-5000).map(p=>dig(p,pip));
     log('Step 2 of 3 · Measuring spread, streaks and gaps…');stats();
     log('Step 3 of 3 · Testing the combined method on ticks it never saw…');
     await new Promise(r=>setTimeout(r,20));
