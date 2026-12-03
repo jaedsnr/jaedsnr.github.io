@@ -9,10 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: trading terminal, calm and exact; every number measured, none invented
-   IDEA: a signal desk - pick market, set ticks, press Analyze, copy the digit into the bot
+   IDEA: a signal desk - 13 methods compete on live ticks, a Bayesian blend picks the digit
    PICTURE: the big Matches digit with its measured confidence meter
    COLOUR and TYPE: charcoal, gold #d4af37, green/red results, Figtree
-   LAYOUT: controls, signal + bot card, analysis breakdown, market stats, live tracker */
+   LAYOUT: controls, signal + bot card, method leaderboard, market stats, live tracker */
 :root{color-scheme:dark;--bg:#0f1115;--card:#171a21;--line:#272c36;--ink:#eef0f4;--mute:#9aa1ad;--gold:#d4af37;--green:#1fbf75;--red:#ef4d4d}
 :root[data-theme=light]{color-scheme:light;--bg:#f6f5f1;--card:#fff;--line:#e3e0d6;--ink:#16181d;--mute:#5e646f;--gold:#a8851f}
 *{box-sizing:border-box;min-width:0}
@@ -50,10 +50,15 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 ol{margin:0;padding-left:20px;font-size:15px}li{margin-bottom:6px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal;min-width:220px}
 th{font-size:13px;color:var(--mute);font-weight:600}
-tr.best td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+td small{display:block;color:var(--mute);font-size:13px}
+tr.blend td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+tr.ref td{color:var(--mute)}
 .scroll{overflow-x:auto}
+.chips{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:10px 0 16px}
+.chips div{background:var(--bg);border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 2px;font-size:13px;font-variant-numeric:tabular-nums}
+.chips div b{display:block;font-size:17px}.chips div.top{border-color:var(--gold);color:var(--gold)}
 .bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;align-items:end;height:170px;margin-top:6px}
 .col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:12px;font-variant-numeric:tabular-nums}
 .col i{display:block;width:100%;background:var(--gold);border-radius:5px 5px 0 0;min-height:2px}
@@ -64,13 +69,13 @@ tr.best td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
 .strip span.w{background:var(--green);border-color:var(--green);color:#fff}
 .log{font-size:14px;color:var(--mute);min-height:22px;margin-top:10px}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl .wide,.ctl button{grid-column:1/-1}.kpis{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:7px 4px}}
+@media(max-width:600px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl .wide,.ctl button{grid-column:1/-1}.kpis{grid-template-columns:minmax(0,1fr)}.chips{grid-template-columns:repeat(5,minmax(0,1fr))}table{font-size:13px}th,td{padding:7px 4px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div><h1>Digit <span>Matches</span> Analyzer</h1><p class="mute" style="margin:4px 0 0">Live Deriv volatility data. Pick a market, set ticks, analyze, and copy the digit into your Deriv bot.</p></div>
+  <div><h1>Digit <span>Matches</span> Analyzer</h1><p class="mute" style="margin:4px 0 0">13 prediction methods compete on live Deriv ticks. A Bayesian blend weights them by real performance and picks the digit for your bot.</p></div>
   <div class="status"><span class="dot" id="dot"></span><span id="stat">Connecting to Deriv…</span></div>
 </header>
 
@@ -84,7 +89,7 @@ tr.best td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
 <div class="grid2">
   <div class="card">
     <h2>Matches prediction</h2>
-    <div id="sig"><p class="mute">Press Analyze market. The analyzer loads the latest 5,000 ticks, combines four methods into one score per digit, tests that combined pick on ticks it never trained on, and reports the digit with its measured confidence.</p></div>
+    <div id="sig"><p class="mute">Press Analyze market. The analyzer loads the latest 5,000 ticks, runs all 13 methods tick by tick, scores every method on the most recent 2,500 ticks it had not seen yet, and blends them by their measured skill.</p></div>
   </div>
   <div class="card">
     <h2>Deriv Bot settings</h2>
@@ -93,15 +98,17 @@ tr.best td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
     <ol class="mute" style="margin-top:12px">
       <li>Set the bot's market to the same index you analyzed.</li>
       <li>In <b>Trade options</b>, set Duration to the ticks shown and Prediction to the digit shown.</li>
-      <li>Keep Purchase on <b>DIGITMATCH</b>. Re-analyze before each run: the pick can change with every tick.</li>
+      <li>Keep Purchase on <b>DIGITMATCH</b>. The live pick below updates every tick; re-analyze before each run.</li>
     </ol>
   </div>
 </div>
 
 <div class="card" style="margin-top:16px">
-  <h2>How each digit scored</h2>
-  <p class="mute">Combined score = average of four methods: frequency over the last 1,000 ticks, frequency over the last 100, the pattern of what followed the current digit, and the gap since each digit last appeared. The top digit is the prediction.</p>
-  <div class="scroll"><table><thead><tr><th>Digit</th><th>Last 1,000</th><th>Last 100</th><th>Pattern</th><th>Gap (ticks)</th><th>Combined score</th></tr></thead><tbody id="cands"><tr><td colspan="6" class="mute">No analysis yet.</td></tr></tbody></table></div>
+  <h2>Method leaderboard</h2>
+  <p class="mute">Every method predicts each tick using only earlier ticks, then is graded when the tick arrives. Hit rate is measured on the latest 2,500 graded ticks. "Edge" is how far each method beats a random pick, in percentage points, with its z-score (luck explains anything under about 2.7 when 14 methods are compared).</p>
+  <div class="mute" style="font-size:13px">Blend probability for the next trade</div>
+  <div class="chips" id="chips"></div>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Method</th><th>Hit rate</th><th>95% range</th><th>Edge</th><th>Blend weight</th><th>Picks now</th></tr></thead><tbody id="board"><tr><td></td><td class="mute">No analysis yet.</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
 </div>
 
 <div class="grid2">
@@ -114,13 +121,18 @@ tr.best td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
   </div>
   <div class="card">
     <h2>Live tracker</h2>
-    <p class="mute">After an analysis, each new tick is checked against the predicted digit, the same way the bot's trade would settle.</p>
+    <p class="mute">After an analysis, each new tick is checked against the analyzed digit, the same way the bot's trade would settle. The leaderboard keeps learning from every tick.</p>
     <div class="kpis" id="livek"></div>
     <div class="strip" id="strip"></div>
     <div class="log" id="last"></div>
   </div>
 </div>
-<p class="mute" style="margin-top:18px;font-size:14px">Educational analysis tool, not financial advice. Deriv's volatility indices come from a secure random number generator, so no analysis can make a digit certain. Only stake what you can afford to lose.</p>
+
+<details class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">How the blend works</summary>
+<p style="margin-top:10px">Each method outputs a probability for all ten digits. The blend uses <b>Fixed-Share Bayesian model averaging</b>: after every tick, each method's weight is multiplied by the probability it gave to the digit that actually landed, then 1% of the total weight is shared back to all methods so the blend can switch quickly if a different method starts working. The blend's own forecast is the weighted average of all methods, and its pick is the most likely digit. Its confidence is not that probability: it is the blend's measured hit rate on recent ticks it predicted before seeing them.</p>
+<p class="mute">The random reference is included in the blend on purpose. If no method beats it, it gains weight, which is the honest outcome.</p>
+</details>
+<p class="mute" style="margin-top:18px;font-size:14px">Educational analysis tool, not financial advice. Deriv's volatility indices come from a secure random number generator, so no method can make a digit certain. Only stake what you can afford to lose.</p>
 </div>
 
 <script>
@@ -128,16 +140,93 @@ tr.best td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
 const $=id=>document.getElementById(id);
 const ENDPOINTS=['wss://api.derivws.com/trading/v1/options/ws/public','wss://ws.derivws.com/websockets/v3?app_id=1089'];
 const FALLBACK=[['R_10','Volatility 10 Index'],['R_25','Volatility 25 Index'],['R_50','Volatility 50 Index'],['R_75','Volatility 75 Index'],['R_100','Volatility 100 Index'],['1HZ10V','Volatility 10 (1s) Index'],['1HZ25V','Volatility 25 (1s) Index'],['1HZ50V','Volatility 50 (1s) Index'],['1HZ75V','Volatility 75 (1s) Index'],['1HZ100V','Volatility 100 (1s) Index']];
-let ws,ep=0,rid=1,waits={},tickSub=null,D=[],pip=2,signal=null,live={n:0,w:0,res:[]},queue=[];
+const METHODS=[
+ ['hot1000','Hot digit, long run','Most frequent digit in the last 1,000 ticks'],
+ ['hot100','Hot digit, medium','Most frequent in the last 100 ticks'],
+ ['hot25','Momentum','Most frequent in the last 25 ticks'],
+ ['ewma','Exponential trend','Frequency with recent ticks weighted more (half-life 35 ticks)'],
+ ['cold','Mean reversion','Least frequent in the last 100 ticks, expecting it to catch up'],
+ ['due','Overdue digit','Digit absent the longest'],
+ ['repeat','Repeat','The digit that just landed'],
+ ['m1','Markov, order 1','What usually followed the current digit'],
+ ['m2','Markov, order 2','What usually followed the last two digits'],
+ ['m3','Markov, order 3','What followed the last three digits, backing off when data is thin'],
+ ['dir','Price direction','Digit pattern after an up or down price move'],
+ ['ppm','Pattern match (PPM)','Longest matching sequence of 4 to 6 digits seen before'],
+ ['nb','Naive Bayes, multi-lag','Combines evidence from the last three digits'],
+ ['rand','Random reference','A random digit each time, for comparison']
+];
+const M=METHODS.length,SCORE_N=2500,ALPHA=0.01;
+let ws,ep=0,rid=1,waits={},tickSub=null,D=[],DIR=[],lastQ=null,pip=2,S=null,signal=null,live={n:0,w:0,res:[]},queue=[];
 
 const status=(t,c)=>{$('stat').textContent=t;$('dot').className='dot '+(c||'');};
 const log=t=>{$('log').textContent=t;};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=x=>(x*100).toFixed(1)+'%';
 const dig=(q,p)=>+Number(q).toFixed(p).slice(-1);
+const Z=()=>new Float64Array(10);
+const norm=a=>{let s=0;for(let i=0;i<10;i++)s+=a[i];const o=Z();for(let i=0;i<10;i++)o[i]=s>0?a[i]/s:0.1;return o;};
+const lap=(c)=>{const o=Z();let s=10;for(let i=0;i<10;i++)s+=c[i];for(let i=0;i<10;i++)o[i]=(c[i]+1)/s;return o;};
+const argmax=a=>{let b=0;for(let i=1;i<10;i++)if(a[i]>a[b])b=i;return b;};
+const rnd=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%10;};
 function send(o){return new Promise((res,rej)=>{if(!ws||ws.readyState!==1)return rej(new Error('not connected'));const id=rid++;waits[id]={res,rej};o.req_id=id;ws.send(JSON.stringify(o));setTimeout(()=>{if(waits[id]){delete waits[id];rej(new Error('Deriv did not reply in time'));}},20000);});}
 function wilson(h,n){if(!n)return[0,0];const z=1.96,p=h/n,den=1+z*z/n,c=p+z*z/(2*n),m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return[(c-m)/den,(c+m)/den];}
 
+/* ---------- engine: incremental, uses only past ticks ---------- */
+function build(k){
+  const tab=(n)=>Array.from({length:n},()=>new Float64Array(10));
+  return{k,f1000:Z(),f100:Z(),f25:Z(),ewma:Z().fill(0.1),last:new Int32Array(10).fill(-1),
+    T:[tab(10),tab(10),tab(10)],T2:tab(100),T3:tab(1000),TD:tab(20),ppm:new Map(),
+    w:new Float64Array(M+1).fill(1/(M+1)),pend:[],hits:new Int32Array(M+1),n:0,hist:[],cur:null};
+}
+function dists(S,i){ // forecast for target i+k-1, knowing D[0..i-1]
+  const k=S.k,c=D[i-1],out=[];
+  const n1=Math.min(1000,i),n2=Math.min(100,i);
+  out.push(lap(S.f1000),lap(S.f100),lap(S.f25),norm(S.ewma));
+  const mx=Math.max(...S.f100),cold=Z();for(let d=0;d<10;d++)cold[d]=mx+1-S.f100[d];out.push(norm(cold));
+  const due=Z();for(let d=0;d<10;d++)due[d]=(S.last[d]<0?i:i-1-S.last[d])+1;out.push(norm(due));
+  const rep=Z().fill(0.05);rep[c]+=0.5;out.push(rep);
+  const m1=lap(S.T[0][c]);out.push(m1);
+  const m2=i>=2?lap(S.T2[D[i-2]*10+c]):m1;out.push(m2);
+  let m3=m2;if(i>=3){const r=S.T3[D[i-3]*100+D[i-2]*10+c];let s=0;for(const x of r)s+=x;if(s>=30)m3=lap(r);}out.push(m3);
+  out.push(lap(S.TD[DIR[i-1]*10+c]));
+  let pp=m3;for(let L=6;L>=4;L--){if(i<L)continue;let key=0;for(let j=i-L;j<i;j++)key=key*10+D[j];const r=S.ppm.get(L*1e7+key);if(r){let s=0;for(const x of r)s+=x;if(s>=8){pp=lap(r);break;}}}out.push(pp);
+  const pr=lap(S.f1000),nb=Z();for(let d=0;d<10;d++){let l=-2*Math.log(pr[d]);for(let L=0;L<3;L++){if(i-1-L<0)continue;l+=Math.log(lap(S.T[L][D[i-1-L]])[d]);}nb[d]=l;}
+  const mxl=Math.max(...nb);for(let d=0;d<10;d++)nb[d]=Math.exp(nb[d]-mxl);out.push(norm(nb));
+  out.push(Z().fill(0.1));
+  const bl=Z();for(let m=0;m<M;m++)for(let d=0;d<10;d++)bl[d]+=S.w[m]*out[m][d];
+  out.push(norm(bl));
+  const picks=out.map(argmax);picks[M-1]=rnd();
+  return{out,picks};
+}
+function observe(S,i,y){ // learn from D[i]=y
+  const k=S.k,s=i-k;
+  S.f1000[y]++;if(i>=1000)S.f1000[D[i-1000]]--;
+  S.f100[y]++;if(i>=100)S.f100[D[i-100]]--;
+  S.f25[y]++;if(i>=25)S.f25[D[i-25]]--;
+  for(let d=0;d<10;d++)S.ewma[d]*=0.98;S.ewma[y]+=0.02;
+  S.last[y]=i;
+  for(let L=0;L<3;L++)if(s-L>=0)S.T[L][D[s-L]][y]++;
+  if(s>=1)S.T2[D[s-1]*10+D[s]][y]++;
+  if(s>=2)S.T3[D[s-2]*100+D[s-1]*10+D[s]][y]++;
+  if(s>=0)S.TD[DIR[s]*10+D[s]][y]++;
+  for(let L=4;L<=6;L++){if(s-L+1<0)continue;let key=0;for(let j=s-L+1;j<=s;j++)key=key*10+D[j];const id=L*1e7+key;let r=S.ppm.get(id);if(!r){r=Z();S.ppm.set(id,r);}r[y]++;}
+}
+function step(S,i){ // D[i] has just arrived
+  if(i>=30){const f=S.cur||dists(S,i);S.pend.push({t:i+S.k-1,out:f.out,picks:f.picks});}
+  while(S.pend.length&&S.pend[0].t<=i){
+    const p=S.pend.shift();if(p.t!==i)continue;const y=D[i];
+    let tot=0;for(let m=0;m<M;m++){S.w[m]*=p.out[m][y]*10;tot+=S.w[m];}
+    for(let m=0;m<M;m++)S.w[m]=(1-ALPHA)*S.w[m]/tot+ALPHA/M;
+    const row=new Uint8Array(M+1);for(let m=0;m<=M;m++)row[m]=p.picks[m]===y?1:0;
+    S.hist.push(row);for(let m=0;m<=M;m++)S.hits[m]+=row[m];S.n++;
+    if(S.hist.length>SCORE_N){const o=S.hist.shift();for(let m=0;m<=M;m++)S.hits[m]-=o[m];S.n--;}
+  }
+  observe(S,i,D[i]);
+  S.cur=dists(S,i+1);
+}
+
+/* ---------- connection ---------- */
 function connect(){
   status('Connecting to Deriv…');
   let opened=false;
@@ -174,24 +263,10 @@ function fill(list){
   if(list.some(([v])=>v===cur))$('sym').value=cur;else if(list.some(([v])=>v==='1HZ100V'))$('sym').value='1HZ100V';
 }
 
-/* score digits using only D[0..end-1], predicting the digit `k` ticks ahead */
-function score(end,k){
-  const f1k=new Array(10).fill(0),f100=new Array(10).fill(0),pat=new Array(10).fill(0),gap=new Array(10).fill(end);
-  for(let i=Math.max(0,end-1000);i<end;i++)f1k[D[i]]++;
-  for(let i=Math.max(0,end-100);i<end;i++)f100[D[i]]++;
-  const cur=D[end-1];
-  for(let i=Math.max(k,end-1000);i<end;i++)if(D[i-k]===cur)pat[D[i]]++;
-  for(let d=0;d<10;d++){for(let i=end-1;i>=0&&i>=end-200;i--)if(D[i]===d){gap[d]=end-1-i;break;}if(gap[d]===end)gap[d]=200;}
-  const norm=a=>{const s=a.reduce((x,y)=>x+y,0)+10;return a.map(x=>(x+1)/s);};
-  const n1=norm(f1k),n2=norm(f100),n3=norm(pat),gs=gap.reduce((a,b)=>a+b,0)||1,n4=gap.map(g=>g/gs);
-  const comb=n1.map((_,d)=>(n1[d]+n2[d]+n3[d]+n4[d])/4);
-  let best=0;for(let d=1;d<10;d++)if(comb[d]>comb[best])best=d;
-  return{best,comb,n1,n2,n3,gap};
-}
-
+/* ---------- analysis ---------- */
 async function analyze(){
   const sym=$('sym').value,k=Math.min(10,Math.max(1,Math.round(+$('ticks').value||1)));
-  $('ticks').value=k;$('go').disabled=true;signal=null;live={n:0,w:0,res:[]};queue=[];renderLive();
+  $('ticks').value=k;$('go').disabled=true;signal=null;S=null;live={n:0,w:0,res:[]};queue=[];renderLive();
   try{
     if(tickSub){send({forget:tickSub}).catch(()=>{});tickSub=null;}
     log('Step 1 of 3 · Loading the latest 5,000 ticks from Deriv…');
@@ -204,35 +279,42 @@ async function analyze(){
       log(`Step 1 of 3 · Loaded ${prices.length.toLocaleString()} ticks from Deriv…`);
       if(p.length<1000)break;
     }
-    D=prices.slice(-5000).map(p=>dig(p,pip));
+    prices=prices.slice(-5000);
+    D=prices.map(p=>dig(p,pip));DIR=prices.map((p,i)=>i&&p>prices[i-1]?1:0);lastQ=prices.at(-1);
     log('Step 2 of 3 · Measuring spread, streaks and gaps…');stats();
-    log('Step 3 of 3 · Testing the combined method on ticks it never saw…');
+    log('Step 3 of 3 · Running 13 methods tick by tick and grading each one…');
     await new Promise(r=>setTimeout(r,20));
-    const start=Math.floor(D.length*0.7);let hits=0,n=0;
-    for(let e=start;e+k-1<D.length;e++){if(score(e,k).best===D[e+k-1])hits++;n++;}
-    const [lo,hi]=wilson(hits,n),now=score(D.length,k),p=n?hits/n:0;
-    signal={sym,k,digit:now.best,p,lo,hi,n};
-    renderSig(now,k);renderTable(now);
+    S=build(k);for(let i=0;i<D.length;i++)step(S,i);
+    const b=S.cur,dg=b.picks[M],p=S.n?S.hits[M]/S.n:0,[lo,hi]=wilson(S.hits[M],S.n);
+    signal={sym,k,digit:dg,p,lo,hi,n:S.n};
+    renderSig();renderBoard();
     log(`Analysis finished at ${new Date().toLocaleTimeString()} on ${D.length.toLocaleString()} ticks.`);
     const s=await send({ticks:sym,subscribe:1});tickSub=s.subscription?.id||null;
   }catch(e){log('Analysis failed: '+e.message+'. Wait for "Connected" and try again.');}
   $('go').disabled=false;
 }
 
-function renderSig(now,k){
-  const s=signal,name=$('sym').selectedOptions[0].text,ok=s.p>=0.7;
+function bestSingle(){let b=0;for(let m=0;m<M-1;m++)if(S.hits[m]>S.hits[b])b=m;return b;}
+function renderSig(){
+  const s=signal,name=$('sym').selectedOptions[0].text,ok=s.p>=0.7,b=bestSingle();
   $('sig').innerHTML=`
-    <div class="sig-top"><div class="digit">${s.digit}</div><div><div class="ctype">Matches ${s.digit}</div><div class="mute">${esc(name)} · ${k} tick${k>1?'s':''}</div></div></div>
+    <div class="sig-top"><div class="digit">${s.digit}</div><div><div class="ctype">Matches ${s.digit}</div><div class="mute">${esc(name)} · ${s.k} tick${s.k>1?'s':''} · blend of 13 methods</div></div></div>
     <div style="margin-top:14px;display:flex;justify-content:space-between"><b>Confidence (measured hit rate)</b><b>${pct(s.p)}</b></div>
     <div class="meter"><i style="width:${Math.min(100,s.p*100)}%"></i><b></b></div>
-    <div class="mute" style="font-size:13px">Tested on ${s.n.toLocaleString()} unseen ticks · 95% range ${pct(s.lo)} to ${pct(s.hi)} · line marks 70%</div>
-    <div class="kpis"><div class="kpi"><small>Pure guessing</small><strong>10.0%</strong></div><div class="kpi"><small>This method</small><strong>${pct(s.p)}</strong></div><div class="kpi"><small>Signal at 70%+</small><strong class="${ok?'pos':'neg'}">${ok?'Yes':'No'}</strong></div></div>
-    <div class="note ${ok?'':'bad'}">${ok?'Measured above 70%. This would be extraordinary on a random feed; watch the live tracker before trusting it.':`This is the best-scoring digit, but it did not reach 70%. Its measured hit rate is ${pct(s.p)}, close to the 10% of a pure guess, because each Matches trade is close to a 1-in-10 draw on Deriv's random feed. If you trade it anyway, expect to lose about 9 trades in 10.`}</div>`;
-  $('botcfg').textContent=`Market:      ${name} (${s.sym})\nPurchase:    DIGITMATCH (Matches)\nPrediction:  ${s.digit}\nDuration:    ${k} tick${k>1?'s':''}\nConfidence:  ${pct(s.p)}${ok?'':'  (below 70%: no signal)'}`;
+    <div class="mute" style="font-size:13px">Graded on ${s.n.toLocaleString()} ticks it predicted before seeing · 95% range ${pct(s.lo)} to ${pct(s.hi)} · line marks 70%</div>
+    <div class="kpis"><div class="kpi"><small>Methods compared</small><strong>13</strong></div><div class="kpi"><small>Best single: ${esc(METHODS[b][1])}</small><strong>${pct(S.hits[b]/S.n)}</strong></div><div class="kpi"><small>Signal at 70%+</small><strong class="${ok?'pos':'neg'}">${ok?'Yes':'No'}</strong></div></div>
+    <div class="note ${ok?'':'bad'}">${ok?'Measured above 70%. Extraordinary on a random feed; watch the live tracker before trusting it.':`Best blended digit, but below the 70% gate. Across ${s.n.toLocaleString()} graded ticks every method landed near 1 in 10, which is what a secure random feed produces: the past digits carry no usable information about the next one. Trading it means expecting about 9 losses in 10.`}</div>`;
+  $('botcfg').textContent=`Market:      ${name} (${s.sym})\nPurchase:    DIGITMATCH (Matches)\nPrediction:  ${s.digit}\nDuration:    ${s.k} tick${s.k>1?'s':''}\nConfidence:  ${pct(s.p)}${ok?'':'  (below 70%: no signal)'}`;
 }
-function renderTable(now){
-  const rows=[...Array(10).keys()].sort((a,b)=>now.comb[b]-now.comb[a]);
-  $('cands').innerHTML=rows.map(d=>`<tr class="${d===now.best?'best':''}"><td><b>${d}</b></td><td>${pct(now.n1[d])}</td><td>${pct(now.n2[d])}</td><td>${pct(now.n3[d])}</td><td>${now.gap[d]>=200?'200+':now.gap[d]}</td><td><b>${pct(now.comb[d])}</b></td></tr>`).join('');
+function renderBoard(){
+  if(!S||!S.cur)return;
+  const bl=S.cur.out[M],top=argmax(bl);
+  $('chips').innerHTML=[...bl].map((v,d)=>`<div class="${d===top?'top':''}"><b>${d}</b>${pct(v)}</div>`).join('');
+  const rows=[...Array(M).keys()].sort((a,b)=>S.hits[b]-S.hits[a]);
+  const line=(m,label,desc,cls,rank)=>{const h=S.hits[m],n=S.n,r=n?h/n:0,[lo,hi]=wilson(h,n),z=n?(h-0.1*n)/Math.sqrt(0.09*n):0,e=(r-0.1)*100;
+    return `<tr class="${cls}"><td>${rank}</td><td><b>${esc(label)}</b><small>${esc(desc)}</small></td><td><b>${pct(r)}</b></td><td>${pct(lo)}–${pct(hi)}</td><td class="${e>=0?'pos':'neg'}">${e>=0?'+':''}${e.toFixed(1)} pp<small>z ${z.toFixed(1)}</small></td><td>${m<M?pct(S.w[m]):'—'}</td><td><b>${S.cur.picks[m]}</b></td></tr>`;};
+  $('board').innerHTML=line(M,'Bayesian blend (used for the signal)','Fixed-Share model averaging of all methods below','blend','★')+
+    rows.map((m,i)=>line(m,METHODS[m][1],METHODS[m][2],m===M-1?'ref':'',i+1)).join('');
 }
 function stats(){
   const w=D.slice(-1000),f=new Array(10).fill(0);w.forEach(d=>f[d]++);
@@ -247,13 +329,16 @@ function stats(){
   c.innerHTML=`Randomness check: χ² = ${chi.toFixed(1)} (above 16.9 would hint at a bias, which also happens 1 time in 20 by chance) and entropy ${ent.toFixed(3)} of a possible 3.322 bits. ${chi<16.9?'<b>No usable bias found.</b>':'<b>Mild unevenness, very likely chance.</b> Re-analyze in a few minutes to see if it lasts.'}`;
 }
 function onTick(t){
-  pip=t.pip_size??pip;const d=dig(t.quote,pip);D.push(d);if(D.length>6000)D.shift();
-  $('last').textContent=`Last tick ${Number(t.quote).toFixed(pip)} · digit ${d}`;
-  if(!signal)return;
+  pip=t.pip_size??pip;const q=+t.quote,d=dig(q,pip);
+  D.push(d);DIR.push(lastQ!=null&&q>lastQ?1:0);lastQ=q;
+  $('last').textContent=`Last tick ${q.toFixed(pip)} · digit ${d}`+(S&&S.cur?` · live blend pick now: ${S.cur.picks[M]}`:'');
+  if(!S)return;
+  step(S,D.length-1);
   queue=queue.map(x=>x-1);
   while(queue.length&&queue[0]<=0){queue.shift();const win=d===signal.digit;live.n++;if(win)live.w++;live.res.push([d,win]);if(live.res.length>40)live.res.shift();}
   queue.push(signal.k);
-  renderLive();
+  renderLive();renderBoard();
+  $('last').textContent=`Last tick ${q.toFixed(pip)} · digit ${d} · live blend pick now: ${S.cur.picks[M]}`;
 }
 function renderLive(){
   $('livek').innerHTML=[['Trades checked',live.n],['Hits',live.w],['Hit rate',live.n?pct(live.w/live.n):'—']].map(([a,b])=>`<div class="kpi"><small>${a}</small><strong>${b}</strong></div>`).join('');
