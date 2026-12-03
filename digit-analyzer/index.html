@@ -197,7 +197,7 @@ async function analyze(){
     log('Step 1 of 3 · Loading the latest 5,000 ticks from Deriv…');
     let prices=[],end='latest';
     while(prices.length<5000){
-      const h=await send({ticks_history:sym,end,count:2000,style:'ticks'});
+      const q={ticks_history:sym,end,count:2000,style:'ticks'};const h=await send({...q}).catch(()=>send({...q}));
       pip=h.pip_size??pip;const p=h.history?.prices||[],t=h.history?.times||[];
       if(!p.length)break;
       prices=p.concat(prices);end=t[0]-1;
