@@ -18,10 +18,10 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Montserrat:wght@900&family=Caveat:wght@600&family=Inter:wght@300;400;500;600;700&family=Kaushan+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Montserrat:wght@900&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#131211;
+  --bg:#131315;
   --bg-2:#1a1a1d;
   --card:#1d1d21;
   --line:rgba(255,255,255,.09);
@@ -41,9 +41,9 @@
   /* eased feather stops, so no edge of a video can be seen */
   --fy:linear-gradient(to bottom,transparent 0,transparent 1.2%,rgba(0,0,0,.04) 3%,rgba(0,0,0,.14) 6.5%,rgba(0,0,0,.32) 10%,rgba(0,0,0,.55) 14%,rgba(0,0,0,.78) 18%,rgba(0,0,0,.94) 22%,#000 27%,#000 73%,rgba(0,0,0,.94) 78%,rgba(0,0,0,.78) 82%,rgba(0,0,0,.55) 86%,rgba(0,0,0,.32) 90%,rgba(0,0,0,.14) 93.5%,rgba(0,0,0,.04) 97%,transparent 98.8%,transparent 100%);
   --fside:#000 0,#000 26%,rgba(0,0,0,.94) 35%,rgba(0,0,0,.78) 44%,rgba(0,0,0,.55) 54%,rgba(0,0,0,.32) 64%,rgba(0,0,0,.14) 75%,rgba(0,0,0,.04) 88%,transparent 98%,transparent 100%;
-  --oy:linear-gradient(to bottom,var(--bg) 0,var(--bg) 1.2%,rgba(19,18,17,.96) 3%,rgba(19,18,17,.86) 6.5%,rgba(19,18,17,.68) 10%,rgba(19,18,17,.45) 14%,rgba(19,18,17,.22) 18%,rgba(19,18,17,.06) 22%,rgba(19,18,17,0) 27%,rgba(19,18,17,0) 73%,rgba(19,18,17,.06) 78%,rgba(19,18,17,.22) 82%,rgba(19,18,17,.45) 86%,rgba(19,18,17,.68) 90%,rgba(19,18,17,.86) 93.5%,rgba(19,18,17,.96) 97%,var(--bg) 98.8%,var(--bg) 100%);
-  --oside:rgba(19,18,17,0) 0,rgba(19,18,17,0) 26%,rgba(19,18,17,.06) 35%,rgba(19,18,17,.22) 44%,rgba(19,18,17,.45) 54%,rgba(19,18,17,.68) 64%,rgba(19,18,17,.86) 75%,rgba(19,18,17,.96) 88%,var(--bg) 98%,var(--bg) 100%;
-  --oboth:var(--bg) 0,var(--bg) 1.2%,rgba(19,18,17,.96) 3%,rgba(19,18,17,.86) 6.5%,rgba(19,18,17,.68) 10%,rgba(19,18,17,.45) 14%,rgba(19,18,17,.22) 18%,rgba(19,18,17,.06) 22%,rgba(19,18,17,0) 27%,rgba(19,18,17,0) 73%,rgba(19,18,17,.06) 78%,rgba(19,18,17,.22) 82%,rgba(19,18,17,.45) 86%,rgba(19,18,17,.68) 90%,rgba(19,18,17,.86) 93.5%,rgba(19,18,17,.96) 97%,var(--bg) 98.8%,var(--bg) 100%;
+  --oy:linear-gradient(to bottom,var(--bg) 0,var(--bg) 1.2%,rgba(19,19,21,.96) 3%,rgba(19,19,21,.86) 6.5%,rgba(19,19,21,.68) 10%,rgba(19,19,21,.45) 14%,rgba(19,19,21,.22) 18%,rgba(19,19,21,.06) 22%,rgba(19,19,21,0) 27%,rgba(19,19,21,0) 73%,rgba(19,19,21,.06) 78%,rgba(19,19,21,.22) 82%,rgba(19,19,21,.45) 86%,rgba(19,19,21,.68) 90%,rgba(19,19,21,.86) 93.5%,rgba(19,19,21,.96) 97%,var(--bg) 98.8%,var(--bg) 100%);
+  --oside:rgba(19,19,21,0) 0,rgba(19,19,21,0) 26%,rgba(19,19,21,.06) 35%,rgba(19,19,21,.22) 44%,rgba(19,19,21,.45) 54%,rgba(19,19,21,.68) 64%,rgba(19,19,21,.86) 75%,rgba(19,19,21,.96) 88%,var(--bg) 98%,var(--bg) 100%;
+  --oboth:var(--bg) 0,var(--bg) 1.2%,rgba(19,19,21,.96) 3%,rgba(19,19,21,.86) 6.5%,rgba(19,19,21,.68) 10%,rgba(19,19,21,.45) 14%,rgba(19,19,21,.22) 18%,rgba(19,19,21,.06) 22%,rgba(19,19,21,0) 27%,rgba(19,19,21,0) 73%,rgba(19,19,21,.06) 78%,rgba(19,19,21,.22) 82%,rgba(19,19,21,.45) 86%,rgba(19,19,21,.68) 90%,rgba(19,19,21,.86) 93.5%,rgba(19,19,21,.96) 97%,var(--bg) 98.8%,var(--bg) 100%;
   --fboth:transparent 0,transparent 1.2%,rgba(0,0,0,.04) 3%,rgba(0,0,0,.14) 6.5%,rgba(0,0,0,.32) 10%,rgba(0,0,0,.55) 14%,rgba(0,0,0,.78) 18%,rgba(0,0,0,.94) 22%,#000 27%,#000 73%,rgba(0,0,0,.94) 78%,rgba(0,0,0,.78) 82%,rgba(0,0,0,.55) 86%,rgba(0,0,0,.32) 90%,rgba(0,0,0,.14) 93.5%,rgba(0,0,0,.04) 97%,transparent 98.8%,transparent 100%;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -65,7 +65,7 @@ h1 em,h2 em{font-style:normal;color:var(--pink)}
 
 /* ---------- nav ---------- */
 #progress{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--pink);transform-origin:0 50%;transform:scaleX(0);z-index:90}
-.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(19,18,17,.97);border-bottom:1px solid var(--line)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(19,19,21,.97);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:62px}
 .nav .dsnr{font-size:23px}
 .nav .links{display:flex;gap:26px;font-size:13px;color:var(--muted)}
@@ -256,7 +256,7 @@ main{position:relative}
 .photo-in{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .photo-in img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
 .photo-in:hover img{transform:scale(1.04)}
-.photo .tag{position:absolute;left:14px;bottom:14px;background:rgba(19,18,17,.82);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12px;color:var(--text);display:flex;align-items:center;gap:8px}
+.photo .tag{position:absolute;left:14px;bottom:14px;background:rgba(19,19,21,.82);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12px;color:var(--text);display:flex;align-items:center;gap:8px}
 .photo .tag i{width:7px;height:7px;border-radius:50%;background:#3fe02a;box-shadow:0 0 10px #3fe02a}
 .about h2{font-size:clamp(28px,3.4vw,46px);margin:12px 0 22px}
 .about .bio p{font-weight:300;margin-bottom:14px}
@@ -320,7 +320,7 @@ footer.site .soc svg{width:14px;height:14px}
 .pw-side{display:flex;align-items:center;gap:14px;flex:none}
 .pw-count{font-size:12.5px;font-weight:600;letter-spacing:.12em;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pw-count b{color:var(--text);font-weight:600}
-.ib{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;flex:none;color:var(--text);background:rgba(19,18,17,.7);transition:background .25s,color .25s,border-color .25s}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;flex:none;color:var(--text);background:rgba(19,19,21,.7);transition:background .25s,color .25s,border-color .25s}
 .ib:hover{background:#fff;color:#111;border-color:#fff}
 .ib svg{width:15px;height:15px}
 .pw-info{margin-top:20px;display:grid;gap:14px}
@@ -356,7 +356,7 @@ footer.site .soc svg{width:14px;height:14px}
   .hero-photo img{opacity:.5}
   .scene{align-items:flex-end;min-height:auto;padding:46vh 0 7vh}
   .scene .vid,.scene.left .vid,.scene.right .vid{width:100%;left:0;right:0;bottom:auto;height:56vh}
-  .scene .vid::after,.scene.left .vid::after,.scene.right .vid::after{background:linear-gradient(to bottom,var(--bg) 0,rgba(19,18,17,.5) 7%,rgba(19,18,17,0) 16%,rgba(19,18,17,0) 42%,rgba(19,18,17,.28) 58%,rgba(19,18,17,.68) 76%,rgba(19,18,17,.92) 91%,var(--bg) 100%)}
+  .scene .vid::after,.scene.left .vid::after,.scene.right .vid::after{background:linear-gradient(to bottom,var(--bg) 0,rgba(19,19,21,.5) 7%,rgba(19,19,21,0) 16%,rgba(19,19,21,0) 42%,rgba(19,19,21,.28) 58%,rgba(19,19,21,.68) 76%,rgba(19,19,21,.92) 91%,var(--bg) 100%)}
   .num{font-size:92px}
   .scene-text{width:100%}
   .grid{grid-template-columns:1fr 1fr}
@@ -375,72 +375,6 @@ footer.site .soc svg{width:14px;height:14px}
   .reveal,.rise,.card,.scene .vid,.scene .scene-text,.pw-item,.review.reveal:nth-child(n){opacity:1;transform:none;transition:none;animation:none}
   .stars svg{opacity:1;transform:none;transition:none}
 }
-</style>
-
-<style id="look-2">
-/* ================= LOOK 2: warm monochrome, copper glow, red logo =================
-   Everything here sits on top of LOOK 1; removing this block (and the .made line) brings LOOK 1 back. */
-:root{
-  --bg-2:#191816;--card:#1c1a18;--line:rgba(255,240,225,.09);
-  --text:#f4f0ea;--soft:#c9c3bb;--muted:#938b82;
-  --pink:#e2a273;--neon:#e2a273;--copper:#e2a273;--copper-2:#b8703f;--gold:#ecbd78;--red:#e3242b;
-  --grid:linear-gradient(rgba(230,200,170,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(230,200,170,.055) 1px,transparent 1px);
-}
-body{font-family:"Inter","Manrope",ui-sans-serif,system-ui,sans-serif;letter-spacing:-.005em}
-/* film grain over the whole page, like the reference print */
-body::after{content:"";position:fixed;inset:-50%;z-index:200;pointer-events:none;opacity:.07;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  animation:grain 1.2s steps(6) infinite}
-@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
-::selection{background:var(--copper);color:#1a1410}
-h1,h2,h3{letter-spacing:-.035em}
-h1 em,h2 em{color:var(--copper);text-shadow:0 0 28px color-mix(in srgb,var(--copper) 35%,transparent)}
-
-/* logo: red */
-.dsnr b{color:var(--red);text-shadow:0 0 18px rgba(227,36,43,.45)}
-#progress{background:linear-gradient(90deg,var(--copper-2),var(--copper),#fff1e2)}
-.nav{background:rgba(19,18,17,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.nav .links a:hover{text-shadow:0 0 14px var(--copper)}
-
-/* buttons: glowing copper primary, frosted grey secondary */
-.btn{border-radius:12px;letter-spacing:.12em}
-.btn.upwork{position:relative;border:0;color:#2a1a10;background:linear-gradient(180deg,#f3c39c 0,#e2a273 45%,#c07a48 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px rgba(255,214,180,.35),0 8px 30px rgba(226,162,115,.28)}
-.btn.upwork::after{content:"";position:absolute;right:16%;top:-10px;width:40px;height:22px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,#fff 0,rgba(255,230,200,.8) 30%,transparent 100%);filter:blur(2px);opacity:.85;transition:opacity .4s,transform .6s var(--ease)}
-.btn.upwork:hover{color:#1a0f08;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 0 1px #ffd3ad,0 0 24px rgba(240,180,130,.7),0 0 70px rgba(226,162,115,.45);transform:translateY(-1px)}
-.btn.upwork:hover::after{transform:translateX(-30px) scale(1.3);opacity:1}
-.btn.linkedin{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.round{border-radius:12px}
-.pair:hover .round{background:var(--copper);color:#1a0f08;--c:var(--copper)}
-
-/* hero: calligraphy swirls behind, warm black-and-white portrait, glowing headline */
-.hero::after{background:none;content:"Jae";font:400 clamp(260px,34vw,560px)/1 "Kaushan Script",cursive;color:rgba(255,240,225,.035);
-  display:flex;align-items:center;justify-content:center;transform:rotate(-12deg) translate(-12%,4%);white-space:nowrap;z-index:-1}
-.hero-photo img{filter:grayscale(1) sepia(.16) contrast(1.08) brightness(1.02)}
-.made{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
-.made b{font-weight:700;color:var(--text)}
-.made i{font-style:normal;letter-spacing:.18em;color:var(--gold);text-shadow:0 0 10px rgba(236,189,120,.6)}
-.hero h1{font-weight:300;letter-spacing:-.045em}
-.hero h1 span{color:var(--text);font-weight:300}
-.hero h1 em{color:#eee8e0;font-weight:300;text-shadow:none}
-.hero h1 strong{font-weight:700;color:#fff;text-shadow:0 0 22px rgba(255,236,215,.55),0 0 60px rgba(226,162,115,.35)}
-.chip img{border-color:rgba(226,162,115,.6);box-shadow:0 0 0 2px rgba(19,18,17,1),0 0 0 3px rgba(226,162,115,.35)}
-.scrollcue span{font:400 clamp(22px,1.9vw,28px)/1 "Kaushan Script",cursive}
-.scrollcue:hover{color:var(--copper)}
-
-/* stars, reviews and form in gold and copper */
-.stars{color:var(--gold)}
-.stars svg{filter:drop-shadow(0 0 5px rgba(236,189,120,.8))}
-.review-in::before{background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(226,162,115,.18),transparent 70%)}
-.review:hover .q{color:rgba(226,162,115,.4)}
-input:focus,textarea:focus{border-color:var(--copper);box-shadow:0 0 0 1px var(--copper),0 0 22px rgba(226,162,115,.4)}
-.scrollcue span,.eyebrow{color:var(--muted)}
-/* about portrait in warm black and white; colour comes back on hover */
-.photo-in img{filter:grayscale(1) sepia(.14) contrast(1.06);transition:filter .8s var(--ease),transform .8s var(--ease)}
-.photo-in:hover img{filter:none}
-.fact b{color:var(--text)}
-.fact b i{color:var(--copper)}
 </style>
 </head>
 <body>
@@ -484,8 +418,7 @@ input:focus,textarea:focus{border-color:var(--copper);box-shadow:0 0 0 1px var(-
     <div class="wrap">
       <div class="hero-in">
         <div class="chip rise"><img src="assets/photo.jpg" alt=""><span>Jae<b>Designer</b><small>Founder &amp; Creative Director, DSNR</small></span></div>
-        <div class="made rise d1">Made in <b>Malawi</b><i aria-hidden="true">★★★★★</i></div>
-        <h1 class="rise d1"><span>DSNR.</span><em>Where design craft meets <strong>AI.</strong></em></h1>
+        <h1 class="rise d1"><span>DSNR.</span><em>Where design craft meets AI.</em></h1>
         <p class="lede rise d2">I'm Jae, founder and creative director of DSNR, with 9+ years of visual design experience. I create AI video ads, UGC content, Pixar-style animation and graphic design that make people stop, look and feel something.</p>
         <div class="cta rise d3">
           <span class="pair"><a class="btn upwork" href="https://www.upwork.com/freelancers/~01d9ba420fcd5097a8" target="_blank" rel="noopener">Hire on Upwork</a><a class="round" href="https://www.upwork.com/freelancers/~01d9ba420fcd5097a8" target="_blank" rel="noopener" aria-label="Hire on Upwork"><svg><use href="#i-arrow"/></svg></a></span>
@@ -783,7 +716,7 @@ function renderGrid(){
       <div class="meta"><small>${CAT_LABEL[p.cat]}</small><h3>${esc(p.title)}</h3><span>${esc(p.sub)}</span></div></button>`;
     grid.appendChild(card);
     const inner = $('.card-in', card), im = $('img', card);
-    const pick = () => { if (!p.neon) p.neon = neonFrom(im) || getComputedStyle(document.documentElement).getPropertyValue('--pink').trim(); inner.style.setProperty('--neon', p.neon); };
+    const pick = () => { if (!p.neon) p.neon = neonFrom(im) || '#d81665'; inner.style.setProperty('--neon', p.neon); };
     if (im.complete && im.naturalWidth) pick(); else im.addEventListener('load', pick);
     tilt(card, inner);
   });
